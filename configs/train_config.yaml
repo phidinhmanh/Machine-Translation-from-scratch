@@ -1,0 +1,29 @@
+# MT System V2 - Training Configuration
+
+model:
+  vocab_size: 8000
+  embed_dim: 256
+  num_heads: 8
+  num_layers: 4
+  ff_expansion: 4
+  dropout: 0.1
+  max_len: 256
+
+training:
+  batch_size: 32
+  epochs: 20
+  learning_rate: 1.0e-4
+  warmup_steps: 4000
+  weight_decay: 0.01
+  label_smoothing: 0.1
+  gradient_clip: 1.0
+
+data:
+  spm_model: "models/spm.model"
+  max_len: 128
+  local_data: true  # Set to true to use PhoMT instead of OPUS-100
+  phomt_dir: "data/PhoMT"  # Path to PhoMT dataset (auto-downloaded if missing)
+
+device: "cuda"
+save_dir: "checkpoints"
+log_interval: 100

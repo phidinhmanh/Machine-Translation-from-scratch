@@ -1,0 +1,49 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+
+# Virtual Environments
+/.venv/
+
+# Model checkpoints and results
+/checkpoints/
+/results/
+*.en
+*.vi
+# Datasets - Large data files (downloaded automatically)
+data/PhoMT
+*.zip
+
+# SentencePiece model files
+# You might want to track the tokenizer model, but ignore large ones.
+# models/
+
+# Log files
+*.log
+/src/logs/
+
+# IDE configuration files
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+
+temp.txt
+# OS-generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+PhoMT_extracted/
