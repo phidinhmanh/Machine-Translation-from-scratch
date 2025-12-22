@@ -1,6 +1,6 @@
 # MT System V2 - English to Vietnamese Machine Translation
 
-A state-of-the-art Transformer-based machine translation system specifically optimized for English to Vietnamese translation. This project implements modern architectural improvements and features an experimental "Hope" architecture based on associative memory.
+A state-of-the-art Transformer-based machine translation system specifically optimized for English to Vietnamese translation, achieve a 29.15 BLEU score.
 
 ## 🌟 Key Features
 
@@ -9,10 +9,6 @@ A state-of-the-art Transformer-based machine translation system specifically opt
   - **SwiGLU Activation**: Using SiLU for better gradient flow and performance.
   - **RMSNorm**: Faster and more stable normalization.
   - **Weight Tying**: Shared embeddings between encoder, decoder, and output projection.
-- **Experimental "Hope" Architecture**:
-  - **Associative Memory**: Matrix-valued memory for long-range dependencies.
-  - **CMS (Continuum Memory System)**: Multi-scale temporal processing.
-  - **M3 Optimizer**: Multi-scale Momentum Muon optimizer.
 - **Robust Evaluation**:
   - **BLEU Score**: Standard metric via `sacrebleu`.
   - **Gemini Score**: LLM-as-judge evaluation for semantic accuracy and fluency.
