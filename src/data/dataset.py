@@ -164,7 +164,7 @@ def get_dataloader(
     return dataloader
 
 
-def load_phomt(data_dir: str = "data/PhoMT"):
+def load_phomt(data_dir: str = "data/PhoMT", detokenization: bool = False):
     """
     Load PhoMT dataset. Downloads from HuggingFace if local files are missing.
 
@@ -177,8 +177,10 @@ def load_phomt(data_dir: str = "data/PhoMT"):
     import os
     import zipfile
 
+    tokenizer_path = "detokenization" if detokenization else "tokenization"
+
     # Check if local files exist
-    train_en = os.path.join(data_dir, "tokenization", "train", "train.en")
+    train_en = os.path.join(data_dir, tokenizer_path, "train", "train.en")
 
     if not os.path.exists(train_en):
         print("📥 Local PhoMT data not found. Downloading from HuggingFace...")
@@ -241,8 +243,8 @@ def load_phomt(data_dir: str = "data/PhoMT"):
         ("validation", "dev"),
         ("test", "test"),
     ]:
-        en_file = os.path.join(data_dir, "tokenization", folder, f"{folder}.en")
-        vi_file = os.path.join(data_dir, "tokenization", folder, f"{folder}.vi")
+        en_file = os.path.join(data_dir, tokenizer_path, folder, f"{folder}.en")
+        vi_file = os.path.join(data_dir, tokenizer_path, folder, f"{folder}.vi")
 
         if os.path.exists(en_file) and os.path.exists(vi_file):
             print(f"  Loading {split_name} from {en_file}")

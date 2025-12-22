@@ -303,8 +303,21 @@ class Trainer:
 
     def load_checkpoint(self, checkpoint_path: str):
         """Load training checkpoint."""
-        checkpoint = torch.load(checkpoint_path, map_location=self.device)
+        try:
+            checkpoint = torch.load(checkpoint_path, map_location=self.device)
+        except Exception as e:
+            from pathlib import Path
 
+            # Try to find a checkpoint file in the directory
+            checkpoint_files = list(Path(checkpoint_path).rglob("*.pth"))
+            if not checkpoint_files:
+                raise FileNotFoundError(
+                    f"Checkpoint not found: {checkpoint_path}"
+                ) from e
+            checkpoint_path = str(checkpoint_files[0])
+            checkpoint = torch.load(checkpoint_path, map_location=self.device)
+
+        print(f"📂 Resuming from {checkpoint_path}")
         self.model.load_state_dict(checkpoint["model_state_dict"])
         self.optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
         self.scheduler.load_state_dict(checkpoint["scheduler_state_dict"])
@@ -313,7 +326,6 @@ class Trainer:
         self.global_step = checkpoint["global_step"]
         self.best_val_loss = checkpoint["best_val_loss"]
 
-        print(f"📂 Loaded checkpoint from {checkpoint_path}")
         print(f"   Resuming from epoch {self.current_epoch + 1}")
 
     def train(self):

@@ -11,15 +11,14 @@ Features:
 import torch
 import argparse
 import os
-import math
 import sacrebleu
 import matplotlib.pyplot as plt
 from tqdm import tqdm
-from typing import List, Optional, Tuple
-
-from .config import TrainArgConfig
-from .model import Transformer
-from .data.tokenizer import SPMTokenizer
+from typing import List, Optional
+from data.dataset import load_phomt
+from config import TrainArgConfig
+from model import Transformer
+from data.tokenizer import SPMTokenizer
 
 
 def beam_search_decode(
@@ -156,13 +155,14 @@ def get_gemini_score(
     api_key = api_key or os.getenv("GEMINI_API_KEY")
 
     if not api_key:
+        print('can not connect with gemini API')
         return None
 
     try:
         import google.generativeai as genai
 
-        genai.configure(api_key=api_key)
-        model = genai.GenerativeModel("models/gemini-2.0-flash")
+        genai.configure(api_key=api_key) # type: ignore
+        model = genai.GenerativeModel("models/gemini-2.0-flash") # type: ignore
 
         prompt = f"""You are a professional translator. Evaluate the quality of the translation from English to Vietnamese.
 
@@ -298,7 +298,7 @@ class Evaluator:
 
         return results
 
-    def print_samples(self, results: dict, num_samples: int = 5):
+    def print_samples(self, results: dict, num_samples: int = 50):
         """Print sample translations."""
         print("\n" + "=" * 60)
         print("SAMPLE TRANSLATIONS")
@@ -364,7 +364,10 @@ def main():
     """Main evaluation script."""
     parser = argparse.ArgumentParser(description="Evaluate MT Model")
     parser.add_argument(
-        "--checkpoint", type=str, required=True, help="Model checkpoint path"
+        "--checkpoint",
+        type=str,
+        default="checkpoints/best_model.pth",
+        help="Model checkpoint path",
     )
     parser.add_argument(
         "--config", type=str, default="configs/train_config.yaml", help="Config file"
@@ -372,7 +375,7 @@ def main():
     parser.add_argument(
         "--spm_model", type=str, default="models/spm.model", help="SPM model path"
     )
-    parser.add_argument("--beam_size", type=int, default=5, help="Beam size")
+    parser.add_argument("--beam_size", type=int, default=8, help="Beam size")
     parser.add_argument(
         "--max_samples", type=int, default=100, help="Max evaluation samples"
     )
@@ -407,16 +410,14 @@ def main():
     evaluator = Evaluator(model, tokenizer, args.device)
 
     # Load test data
-    from datasets import load_dataset
+    test_data = load_phomt(config.data.phomt_dir, detokenization=True)["test"]
 
-    test_data = load_dataset("opus100", "en-vi", split="test")
 
     # Evaluate
     results = evaluator.evaluate_dataset(
         test_data,
         beam_size=args.beam_size,
         max_samples=args.max_samples,
-        compute_gemini=args.compute_gemini,
     )
 
     # Print results
